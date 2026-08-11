@@ -53,7 +53,7 @@ class enrol_apply_manage_table extends table_sql {
             JOIN {user} u ON u.id = ue.userid
             JOIN {enrol} e ON e.id = ue.enrolid
             JOIN {course} c ON c.id = e.courseid
-            JOIN {groups} g ON g.id = ai.selected_group",
+            LEFT JOIN {groups} g ON g.id = ai.selected_group AND ai.selected_group <> 0",
             $sqlwhere,
             $sqlparams);
 

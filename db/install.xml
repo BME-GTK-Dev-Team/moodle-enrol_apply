@@ -9,12 +9,11 @@
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="userenrolmentid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="user enrolment id this entry belongs to"/>
         <FIELD NAME="comment" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="comment given by the user during application"/>
-        <FIELD NAME="selected_group" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="enrol user in selected group"/>
+        <FIELD NAME="selected_group" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="enrol user in selected group"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
         <KEY NAME="userenrolment" TYPE="foreign-unique" FIELDS="userenrolmentid" REFTABLE="user_enrolments" REFFIELDS="id"/>
-        <KEY NAME="group" TYPE="foreign" FIELDS="group" REFTABLE="groups" REFFIELDS="id"/>
       </KEYS>
     </TABLE>
     <TABLE NAME="enrol_apply_groups" COMMENT="Default comment for the table, please edit me">

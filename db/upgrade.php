@@ -169,5 +169,28 @@ function xmldb_enrol_apply_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2023060501, 'enrol', 'apply');
     }
 
+    if ($oldversion < 2026081100) {
+        $table = new xmldb_table('enrol_apply_applicationinfo');
+
+        // Drop invalid foreign key on selected group (0 means no group selected).
+        $key = new xmldb_key('group', XMLDB_KEY_FOREIGN, ['group'], 'groups', ['id']);
+        if ($dbman->find_key_name($table, $key)) {
+            $dbman->drop_key($table, $key);
+        }
+        $key = new xmldb_key('group', XMLDB_KEY_FOREIGN, ['selected_group'], 'groups', ['id']);
+        if ($dbman->find_key_name($table, $key)) {
+            $dbman->drop_key($table, $key);
+        }
+
+        // Backfill and enforce default for sites that added the column without one.
+        if ($dbman->field_exists($table, new xmldb_field('selected_group'))) {
+            $DB->set_field_select('enrol_apply_applicationinfo', 'selected_group', 0, 'selected_group IS NULL');
+            $field = new xmldb_field('selected_group', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'comment');
+            $dbman->change_field_default($table, $field);
+        }
+
+        upgrade_plugin_savepoint(true, 2026081100, 'enrol', 'apply');
+    }
+
     return true;
 }

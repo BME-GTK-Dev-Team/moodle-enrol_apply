@@ -42,7 +42,7 @@ class enrol_apply_apply_form extends moodleform {
     }
 
     public function definition() {
-        global $USER, $DB;
+        global $USER, $DB, $CFG;
 
         $mform = $this->_form;
         $instance = $this->_customdata;
@@ -64,40 +64,36 @@ class enrol_apply_apply_form extends moodleform {
         if($instance->customtext2 != ''){
             $comment_title = $instance->customtext2;
         }
- // Group affectation field
-        $courseid = required_param("id", PARAM_INT);
-        $groups = groups_get_all_groups($courseid);
-
+        // Group selection field.
+        require_once($CFG->dirroot.'/group/lib.php');
+        $courseid = $instance->courseid;
+        $ignore = get_config('enrol_apply', 'ignore_groups');
         $groups2 = array();
 
-        $ignore = get_config('enrol_apply','ignore_groups');
-
-        foreach ($groups as $value) {
-            if ($value->name !== $ignore) {
-                $groups2[$value->id] = $value->name;
+        $configuredgroups = $DB->get_records('enrol_apply_groups', array('enrolid' => $instance->id), '', 'groupid');
+        if (!empty($configuredgroups)) {
+            foreach ($configuredgroups as $record) {
+                $group = groups_get_group($record->groupid, '*', IGNORE_MISSING);
+                if ($group && $group->name !== $ignore) {
+                    $groups2[$group->id] = $group->name;
+                }
+            }
+        } else {
+            $groups = groups_get_all_groups($courseid);
+            foreach ($groups as $group) {
+                if ($group->name !== $ignore) {
+                    $groups2[$group->id] = $group->name;
+                }
             }
         }
 
-        $groupselector = $mform->addElement('autocomplete', group, get_string('group', 'enrol_apply'), $groups2);
-        $groupselector->setMultiple(false);
-        $mform->setType('group', PARAM_INT);
-        $mform->addHelpButton(group, 'group', 'enrol_apply');
-        $contains = $DB->get_records(
-            'enrol_apply_groups',
-            array('enrolid' => $instance->id),
-            null,
-            'groupid',
-            null,
-            null
-        );
-        $defaults = array();
-
-        foreach ($contains as $value) {
-            if ($value->name !== "admin") {
-                array_push($defaults, $value->groupid);
-            }
+        if (!empty($groups2)) {
+            asort($groups2, SORT_FLAG_CASE | SORT_NATURAL);
+            $mform->addElement('select', 'group', get_string('group', 'enrol_apply'), $groups2);
+            $mform->addRule('group', get_string('required'), 'required', null, 'client');
+            $mform->setType('group', PARAM_INT);
+            $mform->addHelpButton('group', 'group', 'enrol_apply');
         }
-        $groupselector->setSelected($defaults);
 
         // Optionnal commentary zone
         // Start modification

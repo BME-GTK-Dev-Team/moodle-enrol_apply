@@ -150,7 +150,7 @@ class enrol_apply_plugin extends enrol_plugin {
                     $applicationinfo->comment = '';
                 }
                 
-                $applicationinfo->selected_group = isset($data->group) ? $data->group : '0';
+                $applicationinfo->selected_group = !empty($data->group) ? (int) $data->group : 0;
                 // End modification
                 $id = $DB->insert_record('enrol_apply_applicationinfo', $applicationinfo);
 
@@ -452,8 +452,13 @@ class enrol_apply_plugin extends enrol_plugin {
         $renderer = $PAGE->get_renderer('enrol_apply');
 
         $course = get_course($instance->courseid);
-        $selectedGroup = groups_get_group($data->group);   
-        $course->group = $selectedGroup->name;
+        $course->group = '';
+        if (!empty($data->group)) {
+            $selectedgroup = groups_get_group((int) $data->group);
+            if ($selectedgroup) {
+                $course->group = $selectedgroup->name;
+            }
+        }
         $applicant = core_user::get_user($userid);
 
         // Include standard user profile fields?
