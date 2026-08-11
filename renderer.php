@@ -157,7 +157,9 @@ class enrol_apply_renderer extends plugin_renderer_base {
             if(isset($standarduserfields->lang)){
                 $body .= '<p>'. get_string('preferredlanguage') .': '.$standarduserfields->lang.'</p>';
             }
-            $body .= '<p>'. get_string('description') .': '.$standarduserfields->description_editor['text'].'</p>';
+            if (isset($standarduserfields->description_editor['text'])) {
+                $body .= '<p>'. get_string('description') .': '.$standarduserfields->description_editor['text'].'</p>';
+            }
 
             $body .= '<p>'. get_string('firstnamephonetic') .': '.$standarduserfields->firstnamephonetic.'</p>';
             $body .= '<p>'. get_string('lastnamephonetic') .': '.$standarduserfields->lastnamephonetic.'</p>';

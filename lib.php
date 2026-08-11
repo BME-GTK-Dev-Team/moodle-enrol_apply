@@ -154,23 +154,18 @@ class enrol_apply_plugin extends enrol_plugin {
                 // End modification
                 $id = $DB->insert_record('enrol_apply_applicationinfo', $applicationinfo);
 
-                // Adding groups to the user
-                // Start modification
-                $groups = $DB->get_records(
-                    'enrol_apply_groups',
-                    array('enrolid' => $instance->id),
-                    null,
-                    '*',
-                    null,
-                    null
-                );
-                foreach ($groups as $value) {
-                    groups_add_member($value->groupid, $USER->id);
+                // Group membership is assigned when the application is confirmed, not on submit.
+
+                // Release session lock before potentially slow notification delivery.
+                if (class_exists('\core\session\manager')) {
+                    \core\session\manager::write_close();
                 }
-                // End modification
 
-
-                $this->send_application_notification($instance, $USER->id, $data);
+                try {
+                    $this->send_application_notification($instance, $USER->id, $data);
+                } catch (Throwable $e) {
+                    debugging('Failed to send enrol apply notification: ' . $e->getMessage(), DEBUG_DEVELOPER);
+                }
 
                 $notification = $OUTPUT->notification(get_string('notification', 'enrol_apply'), 'notifysuccess');
                 $button = $OUTPUT->single_button(new moodle_url('/course/view.php', array('id'=> $instance->courseid)),
